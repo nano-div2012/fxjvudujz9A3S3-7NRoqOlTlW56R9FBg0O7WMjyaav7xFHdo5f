@@ -1,11 +1,453 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Badai Shinobi</title>
+<style>
+:root{--s:1;--o:.85;--j:#ff7a1a;--c:#38c8ff;--k:#fff4d6}
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#090d26;color:var(--k);font:14px sans-serif-condensed,system-ui,sans-serif}
+html.main,html.main body{background:transparent}
+button,select,input{font:inherit;accent-color:var(--j)}
+#menu,#pad{position:fixed;inset:0}
+#menu{display:flex;gap:3vw;align-items:center;justify-content:center;padding:12px;z-index:5;background:#090d26}
+html.main #menu,html.edit #menu{display:none}
+html.main.jeda:not(.edit) #menu{display:flex;background:#000b}
+#latar{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+html.main #latar,html.main .hero{display:none}
+.hero{flex:1;text-align:center;min-width:0}
+.hero svg{height:34vmin;filter:drop-shadow(0 0 16px var(--j));animation:apung 4s ease-in-out infinite}
+@keyframes apung{50%{transform:translateY(-6px)}}
+h1{font-size:min(10vmin,7vw);font-style:italic;font-weight:900;line-height:1;text-shadow:3px 3px 0 var(--j),6px 6px 0 #000}
+.panel{width:min(100%,430px);height:min(100%,400px);display:flex;flex-direction:column;background:#10163aee;border:2px solid var(--j);border-radius:6px 22px;box-shadow:0 0 30px #ff7a1a66;overflow:hidden}
+nav{display:flex}
+nav button{flex:1;padding:10px 2px;border:0;background:#0006;color:var(--k);font-weight:800}
+nav button.aktif{background:linear-gradient(#ff9a3d,#d93a10)}
+.isi{display:none;flex-direction:column;gap:8px;padding:12px;overflow:auto;flex:1}
+.isi.aktif{display:flex}
+.tbl{padding:10px;border:1px solid #fff6;border-radius:4px 14px;background:#ffffff14;color:var(--k);font-weight:800;flex:none}
+.utama{font-size:22px;background:linear-gradient(90deg,#ff8a1f,#c5180f);box-shadow:0 0 18px #ff7a1a88}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #fff2;padding-bottom:6px}
+label select,label input[type=range]{width:48%}
+select{background:#090d26;color:var(--k);padding:4px}
+#iso{opacity:.8;word-break:break-all}
+#pad{display:none;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+html.main #pad,html.edit #pad{display:block}
+#zona{position:absolute;left:0;bottom:0;width:45%;height:65%;touch-action:none}
+.b{position:absolute;transform:translate(-50%,-50%);border-radius:50%;touch-action:none;opacity:var(--o);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;border:.28em solid var(--w);background:radial-gradient(circle at 50% 30%,#3a4670dd,#070a18cc 70%);box-shadow:0 0 .8em var(--w),inset 0 0 1em #000}
+.b svg{width:48%;height:48%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.b span{pointer-events:none;text-shadow:0 1px 3px #000}
+.b i{position:absolute;top:-.3em;right:-.3em;min-width:1.7em;line-height:1.7em;text-align:center;border-radius:2em;background:var(--w);color:#000;font-style:normal;pointer-events:none}
+.b.on{filter:brightness(1.8);transform:translate(-50%,-50%) scale(.9)}
+.b.pilih{outline:3px dashed #fff}
+#AN{border-width:2px;background:#fff1}
+#knob{width:46%;height:46%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--j) 55%,#621);pointer-events:none}
+#hud{position:absolute;left:8px;top:6px;background:#000a;border-radius:8px;padding:5px 9px;font-size:11px;white-space:pre;display:none;color:#7dff8a}
+#bar{display:none;position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:6;background:#000e;border:1px solid var(--j);border-radius:10px;padding:8px;gap:8px;align-items:center}
+html.edit #bar{display:flex}
+#toast{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:9;background:#000e;border:1px solid var(--j);border-radius:20px;padding:7px 14px;display:none;width:max-content;max-width:90%}
+#miring{display:none}
+@media (orientation:portrait){#menu{flex-direction:column}.hero{flex:none}html.main #miring,html.edit #miring{display:block;position:fixed;top:25%;width:100%;text-align:center;z-index:4;pointer-events:none}}
+@media (prefers-reduced-motion:reduce){.hero svg{animation:none}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Reggae+One&display=swap" rel="stylesheet">
+<style>
+/* Tema ninja. Gaya tombol kontrol (.b, analog) tidak disentuh. */
+h1,nav button,.tbl{font-family:'Reggae One',Impact,fantasy}
+h1{font-style:normal;font-weight:400;font-size:min(12vmin,7vw);color:#ffb52e;-webkit-text-stroke:5px #1a0704;paint-order:stroke fill;text-shadow:0 5px 0 #8f1408,0 0 26px #ff7a1a}
+.hero svg{height:36vmin;overflow:visible}
+.putar,.putar2{transform-origin:100px 100px;animation:putar 24s linear infinite}
+.putar2{animation:putar 9s linear infinite reverse}
+@keyframes putar{to{transform:rotate(360deg)}}
+.panel{min-height:0;border:0;border-inline:6px solid #a5210f;border-radius:10px;color:#2a160c;background:radial-gradient(ellipse,#fbefca 40%,#dcba78);box-shadow:0 14px 40px #000c,0 0 0 2px #ffb52e,0 0 34px #ff7a1a88}
+.panel::before,.panel::after{content:"";flex:none;height:15px;background:linear-gradient(#b8763a,#6b3a1b 45%,#2c1507);border-inline:16px solid #d8a13a}
+nav{gap:4px;padding:6px 6px 0;border-bottom:4px solid #c5180f}
+nav button{font-weight:400;background:#2a160c;color:#fbefca;border-radius:9px 9px 0 0}
+nav button.aktif{background:linear-gradient(#ff9a2e,#c5180f);color:#fff}
+.tbl{font-weight:400;background:linear-gradient(#43261a,#1c0d07);border:2px solid #d8a13a;border-radius:9px;color:#fff0c8;box-shadow:0 3px 0 #0007}
+.tbl:active{transform:translateY(2px)}
+.utama{font-size:27px;padding:13px;letter-spacing:2px;background:linear-gradient(#ffad33,#e2480c 55%,#9c1008);border:3px solid #2a0a04;box-shadow:0 4px 0 #2a0a04,0 0 22px #ff7a1a}
+label{font-weight:700;border-bottom:1px dashed #2a160c77}
+select{background:#fff8e0;color:#2a160c;border:2px solid #6b3a1b;border-radius:6px}
+button:focus-visible,select:focus-visible{outline:3px solid #38c8ff}
+#mesin{font-size:12px;text-align:center;padding:7px;border-radius:7px;background:#14102a;color:#9ee6ff;flex:none}
+#daun{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+#daun i{position:absolute;top:-4%;width:13px;height:8px;border-radius:100% 0;background:#ff8a2a;animation:gugur linear infinite}
+@keyframes gugur{to{transform:translate(-18vw,112vh) rotate(800deg)}}
+#kilat{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff,#ffb52e 25%,#c5180f 48%,transparent 70%)}
+html.main:not(.jeda):not(.edit) #kilat{animation:kilat .7s ease-out}
+@keyframes kilat{from{opacity:1;transform:scale(.2)}to{opacity:0;transform:scale(2.4)}}
+#layar{display:none;position:fixed;inset:0;z-index:0;background:#000}
+html.web.main #layar{display:block}
+html.web #pad{pointer-events:none}html.web #pad>*{pointer-events:auto}
+html.main #daun{display:none}
+@media (prefers-reduced-motion:reduce){#daun,#kilat{display:none}.putar,.putar2{animation:none}}
+</style>
+<style>
+nav button{font-size:12px}
+.isi>*{flex:none}
+.sub{font-family:'Reggae One',fantasy;font-weight:400;color:#a5210f;font-size:15px;margin-top:8px}
+html.tanpaNama .b svg+span,html.tanpaLencana .b i{display:none}
+html.tanpaTombol.main:not(.edit) .b:not(#MENU),html.tanpaTombol.main:not(.edit) #zona{display:none}
+#redup,#garis,#jam{position:fixed;inset:0;pointer-events:none;display:none}
+html.main #redup{display:block;background:#000}
+html.main.garis #garis{display:block;background:repeating-linear-gradient(#0000 0 2px,#0005 2px 4px)}
+html.main.jam #jam{display:block;inset:2px auto auto 50%;transform:translateX(-50%);font-size:11px;background:#000a;border-radius:8px;padding:2px 8px}
+html.hudKanan #hud{left:auto;right:8px}
+html.diam #daun{display:none}html.diam .putar,html.diam .putar2,html.diam .hero svg{animation:none}
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body>
+<main id="menu">
+ <svg id="latar" viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice">
+<defs><linearGradient id="langit" x2="0" y2="1"><stop stop-color="#070a24"/><stop offset=".45" stop-color="#3b1a55"/><stop offset=".72" stop-color="#b8321c"/><stop offset="1" stop-color="#ffb13b"/></linearGradient>
+<radialGradient id="sinar"><stop offset=".38" stop-color="#fff0c4"/><stop offset=".4" stop-color="#ffc25a" stop-opacity=".6"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient></defs>
+<path fill="url(#langit)" d="M0 0h800v400H0z"/><circle cx="230" cy="140" r="180" fill="url(#sinar)"/>
+<path stroke="#fff" stroke-width="2.5" stroke-linecap="round" d="M40 40h0M110 85h0M330 30h0M420 75h0M520 25h0M590 100h0M700 45h0M760 120h0M60 150h0M470 135h0M375 110h0"/>
+<path fill="#5a1f4a" d="M0 270L90 180l60 55 90-105 110 130 80-75 100 90 90-125 100 105 80-40v185H0z"/>
+<path fill="#24102e" d="M600 200q30-6 50-30 20 24 50 30l-14 6h-72zM590 252q35-6 60-34 25 28 60 34l-16 7h-88zM578 308q40-6 72-38 32 32 72 38l-18 8h-108zM622 204h56v150h-56z"/>
+<path fill="#ffc25a" d="M636 224h10v14h-10zm20 0h10v14h-10zm-20 52h10v16h-10zm20 0h10v16h-10z"/>
+<path fill="#a5210f" d="M390 258q60 14 120 0v13q-60 12-120 0zM404 290h92v9h-92zM416 268h12v85h-12zM472 268h12v85h-12z"/>
+<path fill="#160a22" d="M0 345l40-22 45 22h15l55-40 60 40h40l40-25 50 25h170l45-30 55 30h40l60-45 65 45h70v55H0z"/>
+<g transform="translate(-115 14)"><path fill="#ff5a14" d="M158 247q30-8 48 4 15 9 36 1-14 18-38 10-20-9-46-4z"/><path stroke="#07040f" stroke-width="4" d="M134 228l44 46"/><path fill="#07040f" d="M155 223a12 13 0 110 26 12 13 0 110-26M144 247h22l9 34-8 2 7 28h-11l-8-24-8 24h-11l9-30-8-2z"/><path stroke="#fff4d6" stroke-width="2.5" d="M149 234h12"/></g>
+<path fill="#0b0614" d="M0 378q150-30 300-6t500-12v40H0z"/></svg>
+<div id="daun"><i style="left:46%;animation-duration:9s;animation-delay:-6s"></i><i style="left:88%;animation-duration:7s;animation-delay:-1s"></i><i style="left:110%;animation-duration:8s;animation-delay:-5s"></i><i style="left:79%;animation-duration:7s;animation-delay:-8s"></i><i style="left:32%;animation-duration:7s;animation-delay:-1s"></i><i style="left:60%;animation-duration:13s;animation-delay:-1s"></i><i style="left:35%;animation-duration:8s;animation-delay:-8s"></i><i style="left:59%;animation-duration:7s;animation-delay:-9s"></i><i style="left:20%;animation-duration:10s;animation-delay:-10s"></i><i style="left:85%;animation-duration:7s;animation-delay:-9s"></i><i style="left:79%;animation-duration:13s;animation-delay:-0s"></i><i style="left:33%;animation-duration:7s;animation-delay:-8s"></i><i style="left:22%;animation-duration:11s;animation-delay:-6s"></i><i style="left:23%;animation-duration:8s;animation-delay:-9s"></i><i style="left:44%;animation-duration:9s;animation-delay:-1s"></i><i style="left:79%;animation-duration:10s;animation-delay:-5s"></i></div>
+ <div class="hero">
+<svg viewBox="0 0 200 200" aria-hidden="true"><circle class="putar2" cx="100" cy="100" r="90" fill="none" stroke="#38c8ff" stroke-width="4" stroke-dasharray="70 43.4"/><path class="putar" fill="#141a3c" stroke="#ff9a2e" stroke-width="5" stroke-linejoin="round" d="M100 2l22 76 76 22-76 22-22 76-22-76-76-22 76-22z"/><circle cx="100" cy="100" r="48" fill="#c5180f" stroke="#fff4d6" stroke-width="5"/><text x="100" y="123" text-anchor="middle" font-size="64" fill="#fff4d6" font-family="'Reggae One',serif">忍</text></svg>
+  <h1>BADAI<br>SHINOBI</h1>
+ </div>
+ <div class="panel">
+  <nav><button data-t="t1" class="aktif">Main</button><button data-t="t2">Grafis</button><button data-t="t3">Kontrol</button><button data-t="t4">Tombol</button><button data-t="t5">Sistem</button></nav>
+  <div class="isi aktif" id="t1">
+   <button class="tbl utama" id="main">▶ MAINKAN</button>
+   <button class="tbl" id="cari">Pilih / Scan ISO</button>
+   <div id="iso">Belum ada ISO dipilih</div>
+   <div id="mesin">Mencari mesin PSP…</div>
+   <div id="riwayat" style="display:contents"></div>
+   <button class="tbl" id="keluar" hidden>Keluar game</button>
+  </div>
+  <div class="isi" id="t2">
+   <label>Resolusi render<select data-k="resolution"><option value="1">1x</option><option value="2" selected>2x</option><option value="3">3x</option><option value="4">4x</option></select></label>
+   <label>Frame skip<select data-k="frameSkip"><option value="0">Mati</option><option>1</option><option>2</option><option>3</option></select></label>
+   <label>Volume<input type="range" data-k="volume" max="100" value="80"></label>
+   <label>Info performa<input type="checkbox" data-k="hud" checked></label>
+   <b class="sub">Kualitas gambar</b>
+   <label>Filter tekstur<select data-k="ppsspp_texture_filtering"><option value="">Bawaan</option><option value="Auto">Auto</option><option value="Nearest">Nearest</option><option value="Linear">Linear</option><option value="Auto max quality">Auto max quality</option></select></label>
+   <label>Anisotropik<select data-k="ppsspp_texture_anisotropic_filtering"><option value="">Bawaan</option><option value="disabled">Mati</option><option value="2x">2x</option><option value="4x">4x</option><option value="8x">8x</option><option value="16x">16x</option></select></label>
+   <label>Upscale tekstur<select data-k="ppsspp_texture_scaling_level"><option value="">Bawaan</option><option value="disabled">Mati</option><option value="2x">2x</option><option value="3x">3x</option><option value="4x">4x</option><option value="5x">5x</option></select></label>
+   <label>Jenis upscale<select data-k="ppsspp_texture_scaling_type"><option value="">Bawaan</option><option value="xbrz">xbrz</option><option value="hybrid">hybrid</option><option value="bicubic">bicubic</option><option value="hybrid_bicubic">hybrid_bicubic</option></select></label>
+   <label>Anti-aliasing<select data-k="ppsspp_mulitsample_level"><option value="">Bawaan</option><option value="Disabled">Mati</option><option value="x2">x2</option><option value="x4">x4</option><option value="x8">x8</option></select></label>
+   <b class="sub">Kelancaran</b>
+   <label>Frame skip otomatis<select data-k="ppsspp_auto_frameskip"><option value="">Bawaan</option><option value="enabled">Nyala</option><option value="disabled">Mati</option></select></label>
+   <label>Duplikasi frame<select data-k="ppsspp_frame_duplication"><option value="">Bawaan</option><option value="enabled">Nyala</option><option value="disabled">Mati</option></select></label>
+   <label>Lewati efek buffer<select data-k="ppsspp_skip_buffer_effects"><option value="">Bawaan</option><option value="enabled">Nyala</option><option value="disabled">Mati</option></select></label>
+   <b class="sub">Layar</b>
+   <label>Kecerahan<input type="range" data-k="kecerahan" min="30" max="100" value="100"></label>
+   <label>Kontras (web)<input type="range" data-k="kontras" min="50" max="150" value="100"></label>
+   <label>Saturasi (web)<input type="range" data-k="saturasi" min="0" max="200" value="100"></label>
+   <label>Ukuran layar game (web)<select data-k="ukuran"><option value="100">Penuh</option><option value="90">90%</option><option value="80">80%</option><option value="70">70%</option></select></label>
+   <label>Garis layar retro<input type="checkbox" data-k="garis"></label>
+   <label>Jam & baterai<input type="checkbox" data-k="jam"></label>
+   <label>Posisi info performa<select data-k="posisiHud"><option value="kiri">Kiri</option><option value="kanan">Kanan</option></select></label>
+  </div>
+  <div class="isi" id="t3">
+   <label>Ketebalan tombol<input type="range" data-k="buttonOpacity" min="20" max="100" value="85"></label>
+   <label>Ukuran semua tombol<input type="range" data-k="buttonScale" min="70" max="130" value="100"></label>
+   <label>Getar<input type="checkbox" data-k="getar" checked></label>
+   <label>Analog mengambang<input type="checkbox" data-k="ambang"></label>
+   <button class="tbl" id="edit">Atur posisi & ukuran tombol</button>
+   <b class="sub">Analog</b>
+   <label>Sensitivitas<input type="range" data-k="peka" min="50" max="200" value="100"></label>
+   <label>Zona mati<input type="range" data-k="matiAnalog" min="0" max="40" value="0"></label>
+   <label>Balik kiri-kanan<input type="checkbox" data-k="balikX"></label>
+   <label>Balik atas-bawah<input type="checkbox" data-k="balikY"></label>
+   <b class="sub">Getar & tampilan</b>
+   <label>Lama getar<input type="range" data-k="kuatGetar" min="5" max="60" value="12"></label>
+   <label>Sembunyikan nama tombol<input type="checkbox" data-k="tanpaNama"></label>
+   <label>Sembunyikan simbol PSP<input type="checkbox" data-k="tanpaLencana"></label>
+   <label>Sembunyikan tombol (kecuali menu)<input type="checkbox" data-k="tanpaTombol"></label>
+  </div>
+  <div class="isi" id="t4">
+   <small>✕ Silang, ○ Lingkaran, □ Kotak, △ Segitiga. Sesuaikan dengan menu kontrol di game.</small>
+  </div>
+  <div class="isi" id="t5">
+   <b class="sub">Mesin PSP</b>
+   <label>Inti CPU<select data-k="ppsspp_cpu_core"><option value="">Bawaan</option><option value="JIT">JIT</option><option value="IR JIT">IR JIT</option><option value="Interpreter">Interpreter</option></select></label>
+   <label>Kecepatan CPU<select data-k="ppsspp_locked_cpu_speed"><option value="">Bawaan</option><option value="disabled">Otomatis</option><option value="222MHz">222MHz</option><option value="266MHz">266MHz</option><option value="333MHz">333MHz</option></select></label>
+   <label>Memori cepat<select data-k="ppsspp_fast_memory"><option value="">Bawaan</option><option value="enabled">Nyala</option><option value="disabled">Mati</option></select></label>
+   <label>Bahasa PSP<select data-k="ppsspp_language"><option value="">Bawaan</option><option value="Automatic">Otomatis</option><option value="English">English</option><option value="Japanese">Japanese</option></select></label>
+   <label>Tombol konfirmasi<select data-k="ppsspp_button_preference"><option value="">Bawaan</option><option value="Cross">Silang</option><option value="Circle">Lingkaran</option></select></label>
+   <b class="sub">Suara & layar</b>
+   <label>Bisukan game<input type="checkbox" data-k="bisu"></label>
+   <label>Suara klik menu<input type="checkbox" data-k="klik" checked></label>
+   <label>Layar penuh saat main<input type="checkbox" data-k="layarPenuh"></label>
+   <label>Layar tetap menyala<input type="checkbox" data-k="jagaLayar" checked></label>
+   <b class="sub">Tampilan menu</b>
+   <label>Animasi menu<input type="checkbox" data-k="animasi" checked></label>
+   <label>Warna latar<select data-k="warna"><option value="0">Jingga</option><option value="220">Biru</option><option value="90">Hijau</option><option value="290">Ungu</option></select></label>
+   <b class="sub">Data</b>
+   <button class="tbl" id="hapus">Hapus riwayat ISO</button><button class="tbl" id="pabrik">Reset semua pengaturan</button>
+  </div>
+ </div>
+</main>
+<div id="layar"></div>
+<div id="kilat"></div>
+<div id="redup"></div><div id="garis"></div><div id="jam"></div>
+<div id="pad"><div id="zona"></div><div id="hud"></div></div>
+<div id="bar">Ukuran<input type="range" id="besar" min="60" max="160" value="100"><button class="tbl" id="reset">Reset</button><button class="tbl" id="simpan">Simpan</button></div>
+<div id="miring">Miringkan HP biar tombolnya pas</div>
+<div id="toast" role="status"></div>
+<script>
+// Pembaca mesin PSP: 1) PSPBridge dari aplikasi HP, 2) cadangan PPSSPP web (EmulatorJS)
+(()=>{
+const status=t=>document.getElementById('mesin').textContent=t;
+if(window.PSPBridge)return status('✓ Mesin PSP aplikasi HP terbaca');
+if(!window.crossOriginIsolated){
+ status('✕ Mesin PSP belum terbaca. Perlu aplikasi dengan PSPBridge, atau dibuka lewat https bersama file sw.js');
+ try{if('serviceWorker' in navigator&&location.protocol!=='file:'&&!sessionStorage.coi)
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{sessionStorage.coi=1;location.reload()}).catch(()=>{})}catch(e){}
+ return;
+}
+const DATA='https://cdn.emulatorjs.org/4.2.3/data/', files=new Map(), cfg={}, H=document.documentElement;
+const IDX={CROSS:0,SQUARE:1,SELECT:2,START:3,UP:4,DOWN:5,LEFT:6,RIGHT:7,CIRCLE:8,TRIANGLE:9,L:10,R:11};
+let aktif=false, lalu=0;
+const E=()=>window.EJS_emulator;
+const tombol=(i,v)=>E()?.gameManager?.simulateInput(0,i,v);
+const opsi=()=>({ppsspp_internal_resolution:['480x272','960x544','1440x816','1920x1088'][(cfg.resolution||2)-1],ppsspp_frameskip:+cfg.frameSkip?String(cfg.frameSkip):'disabled',...Object.fromEntries(Object.entries(cfg).filter(([k,v])=>k.startsWith('ppsspp_')&&v))});
+const inp=document.createElement('input');inp.type='file';
+inp.onchange=()=>{const f=inp.files[0];if(!f)return;const p='web:'+f.name;files.set(p,f);inp.value='';window.onIsoSelected(p,f.name)};
+window.PSPBridge={
+ pickIso(){inp.click()},
+ launchGame(p){
+  const f=files.get(p);if(!f||aktif)return false;aktif=true;
+  Object.assign(window,{EJS_player:'#layar',EJS_core:'psp',EJS_gameUrl:f,EJS_pathtodata:DATA,EJS_threads:true,EJS_startOnLoaded:true,EJS_VirtualGamepadSettings:[],EJS_volume:cfg.bisu==='true'?0:(cfg.volume??80)/100,EJS_defaultOptions:opsi()});
+  const s=document.createElement('script');s.src=DATA+'loader.js';
+  s.onerror=()=>alert('Mesin web gagal diunduh. Cek internet.');document.body.append(s);return true;
+ },
+ stopGame(){if(aktif)setTimeout(()=>location.reload(),100)},
+ setButton(n,d){if(n in IDX)tombol(IDX[n],d?1:0)},
+ setAnalog(x,y){[x,-x,y,-y].forEach((v,i)=>tombol(16+i,Math.round(Math.max(0,v)*32767)))},
+ setConfig(k,v){
+  cfg[k]=v;if(!aktif||!E()?.gameManager)return;
+  if(k==='volume')return E().setVolume(v/100);
+  const o=k.startsWith('ppsspp_')?k:{resolution:'ppsspp_internal_resolution',frameSkip:'ppsspp_frameskip'}[k];
+  if(o&&opsi()[o])E().gameManager.setVariable(o,opsi()[o]);
+ }
+};
+H.classList.add('web');status('✓ Mesin PPSSPP web siap (perlu internet)');
+new MutationObserver(()=>{if(aktif&&E()?.gameManager)H.classList.contains('jeda')?E().pause(true):E().play(true)}).observe(H,{attributeFilter:['class']});
+setInterval(()=>{try{const n=E().gameManager.getFrameNum();window.onStats?.({fps:Math.max(0,n-lalu)});lalu=n}catch(e){}},1000);
+})();
+</script>
+<script>
+const BALIK_Y = false; // true kalau analog atas-bawah terbalik
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s), H=document.documentElement, pad=$('#pad');
+const baca=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const tulis=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const I={serang:'M4 4l12 12M20 4L8 16M5 15l4 4M19 15l-4 4',lompat:'M5 12l7-8 7 8M5 20l7-8 7 8',bintang:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',api:'M12 2c1 5 7 7 7 13a7 7 0 01-14 0c0-4 3-5 3-8 2 1 3 3 3 5 2-2 2-6 1-10z',perisai:'M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5z',ganti:'M4 8h14l-4-4M20 16H6l4 4',rekan:'M12 4a4 4 0 110 8 4 4 0 010-8M4 21c1-5 4-7 8-7s7 2 8 7',menu:'M4 6h16M4 12h16M4 18h16'};
+// id: [label, ikon/teks, x%, y%, ukuran, tombol PSP, warna]
+const D={
+ serang:['Serang','serang',89,75,27,'CIRCLE','#ff7a1a'],
+ lompat:['Lompat','lompat',78,87,17,'CROSS','#5fe08a'],
+ shuriken:['Shuriken','bintang',75,65,17,'SQUARE','#dfe8ff'],
+ cakra:['Cakra','api',82,47,18,'TRIANGLE','#38c8ff'],
+ ganti:['Substitusi','ganti',94,49,15,'L','#ffc53d'],
+ tahan:['Tahan','perisai',94,25,15,'R','#b9c4e0'],
+ rekan1:['Rekan 1','rekan',9,31,14,'L','#ff6fae'],
+ rekan2:['Rekan 2','rekan',67,88,14,'R','#b48cff'],
+ atas:['','▲',9,73,11,'UP','#8fa0d0'],kiri:['','◀',4.5,84,11,'LEFT','#8fa0d0'],
+ kanan:['','▶',13.5,84,11,'RIGHT','#8fa0d0'],bawah:['','▼',9,94,11,'DOWN','#8fa0d0'],
+ select:['','◀',43,9,10,'SELECT','#ccc'],start:['','▶',57,9,10,'START','#ccc'],
+ MENU:['','menu',50,13,11,'MENU','#38c8ff'],
+ AN:['','',23,66,34,'','#fff']};
+const G={CIRCLE:'○',CROSS:'✕',SQUARE:'□',TRIANGLE:'△',L:'L',R:'R',UP:'↑',DOWN:'↓',LEFT:'←',RIGHT:'→',START:'ST',SELECT:'SE',MENU:''};
+let tata=baca('tata',{}), peta=baca('peta',{}), set={}, riwayat=baca('riwayat',[]), iso=riwayat[0]?.p||'', jalan='', geser=null, terpilih=null, waktu;
+const el={}, lepasSemua=[], tahanan={};
+
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(waktu);waktu=setTimeout(()=>e.style.display='none',2500)}
+function bridge(f,...a){
+ const B=window.PSPBridge;
+ if(!B||typeof B[f]!=='function')return{ok:false};
+ try{return{ok:true,hasil:B[f](...a)}}catch(e){toast('Gagal '+f);return{ok:false}}
+}
+const psp=id=>peta[id]||D[id][5];
+const posisi=id=>tata[id]||{x:D[id][2],y:D[id][3],k:1};
+function letak(id){
+ const p=posisi(id), u=`calc(${D[id][4]*p.k}vmin * var(--s))`;
+ Object.assign(el[id].style,{left:p.x+'%',top:p.y+'%',width:u,height:u,fontSize:`calc(${D[id][4]*p.k*.14}vmin * var(--s))`});
+}
+function gambar(id){
+ if(id==='AN')return;
+ const [n,ik]=D[id];
+ el[id].innerHTML=(I[ik]?`<svg viewBox="0 0 24 24"><path d="${I[ik]}"/></svg>`:`<span style="font-size:2.4em">${ik}</span>`)+(n?`<span>${n}</span><i>${G[psp(id)]}</i>`:'');
+}
+function tekan(n){tahanan[n]=(tahanan[n]||0)+1;if(tahanan[n]===1)bridge('setButton',n,true)}
+function angkat(n){if(tahanan[n]&&--tahanan[n]===0)bridge('setButton',n,false)}
+function seret(e){
+ const r=pad.getBoundingClientRect(), batas=v=>Math.min(97,Math.max(3,v));
+ tata[geser]={...posisi(geser),x:batas((e.clientX-r.left)/r.width*100),y:batas((e.clientY-r.top)/r.height*100)};
+ letak(geser);
+}
+function pilihEdit(id){
+ terpilih&&el[terpilih].classList.remove('pilih');
+ terpilih=geser=id;el[id].classList.add('pilih');$('#besar').value=posisi(id).k*100;
+}
+const lepasEvent=['pointerup','pointercancel','lostpointercapture'];
+
+for(const id in D){
+ const b=el[id]=document.createElement('div');
+ b.className='b';b.id=id;b.style.setProperty('--w',D[id][6]);pad.append(b);letak(id);gambar(id);
+ if(id==='AN')continue;
+ const jari=new Set();let nama;
+ const lepas=p=>{
+  geser=null;
+  if(!jari.delete(p)||jari.size)return;
+  b.classList.remove('on');angkat(nama);
+  if(id==='MENU'){lepasSemua.forEach(f=>f());H.classList.add('jeda');segar()}
+ };
+ b.onpointerdown=e=>{
+  e.preventDefault();b.setPointerCapture(e.pointerId);
+  if(H.classList.contains('edit'))return pilihEdit(id);
+  jari.add(e.pointerId);
+  if(jari.size>1)return;
+  nama=id==='MENU'?'MENU':psp(id);b.classList.add('on');tekan(nama);
+  if(set.getar)navigator.vibrate?.(+set.kuatGetar||12);
+ };
+ b.onpointermove=e=>{if(geser===id)seret(e)};
+ lepasEvent.forEach(t=>b.addEventListener(t,e=>lepas(e.pointerId)));
+ lepasSemua.push(()=>[...jari].forEach(lepas));
+}
+
+// Analog
+function olah(x,y){
+ const m=Math.hypot(x,y), d=(+set.matiAnalog||0)/100;
+ if(m<=d)return[0,0];
+ const k=Math.min(1,(m-d)/(1-d)*(+set.peka||100)/100)/m;
+ return[+((set.balikX?-x:x)*k).toFixed(3),+((set.balikY?-y:y)*k).toFixed(3)];
+}
+const an=el.AN, knob=document.createElement('div');knob.id='knob';an.append(knob);
+let jariAN=null, asal;
+function gerak(e){
+ if(geser==='AN')return seret(e);
+ if(e.pointerId!==jariAN)return;
+ const R=an.offsetWidth*.36;
+ let x=(e.clientX-asal.x)/R, y=(e.clientY-asal.y)/R;
+ const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}
+ knob.style.transform=`translate(${x*55}%,${y*55}%)`;
+ bridge('setAnalog',...olah(x,BALIK_Y?-y:y));
+}
+function lepasAN(){geser=null;if(jariAN===null)return;jariAN=null;knob.style.transform='';letak('AN');bridge('setAnalog',0,0)}
+[an,$('#zona')].forEach(t=>{
+ t.onpointerdown=e=>{
+  e.preventDefault();
+  if(H.classList.contains('edit')){if(t===an){t.setPointerCapture(e.pointerId);pilihEdit('AN')}return}
+  if(jariAN!==null||(t!==an&&!set.ambang))return;
+  jariAN=e.pointerId;t.setPointerCapture(jariAN);
+  const r=an.getBoundingClientRect(), p=pad.getBoundingClientRect();
+  if(set.ambang){asal={x:e.clientX,y:e.clientY};an.style.left=e.clientX-p.left+'px';an.style.top=e.clientY-p.top+'px'}
+  else asal={x:r.left+r.width/2,y:r.top+r.height/2};
+  gerak(e);
+ };
+ t.onpointermove=gerak;
+ lepasEvent.forEach(n=>t.addEventListener(n,e=>{if(e.pointerId===jariAN||geser)lepasAN()}));
+});
+
+// ISO & game
+function segar(){
+ $('#main').textContent=H.classList.contains('jeda')?'▶ LANJUTKAN':'▶ MAINKAN';
+ $('#keluar').hidden=!(H.classList.contains('main')&&(!window.PSPBridge||window.PSPBridge.stopGame));
+ $('#iso').textContent=riwayat.find(r=>r.p===iso)?.n||'Belum ada ISO dipilih';
+ $('#riwayat').replaceChildren(...riwayat.filter(r=>r.p!==iso).map(r=>{
+  const b=document.createElement('button');b.className='tbl';b.textContent='Terakhir: '+r.n;
+  b.onclick=()=>window.onIsoSelected(r.p,r.n);return b}));
+}
+function catat(p,n){iso=p;riwayat=[{p,n:n||p.split('/').pop()},...riwayat.filter(r=>r.p!==p)].slice(0,4);tulis('riwayat',riwayat);segar()}
+window.onIsoSelected=(p,n)=>{if(p){catat(p,n||riwayat.find(r=>r.p===p)?.n);mainkan()}};
+function pilih(){
+ const r=bridge('pickIso');
+ if(!r.ok)return toast('PSPBridge belum tersedia (mode pratinjau)');
+ if(typeof r.hasil==='string'&&r.hasil)window.onIsoSelected(r.hasil);
+}
+function mainkan(){
+ if(window.PSPBridge){
+  if(!iso)return pilih();
+  if(jalan!==iso){
+   $$('[data-k]').forEach(kirim);
+   const r=bridge('launchGame',iso);
+   if(!r.ok||r.hasil===false)return toast('Game gagal diluncurkan, pilih ulang ISO');
+   jalan=iso;
+  }
+ }else toast('Pratinjau kontrol: game tidak berjalan');
+ H.classList.add('main');H.classList.remove('jeda');
+}
+$('#main').onclick=mainkan;$('#cari').onclick=pilih;
+$('#keluar').onclick=()=>{bridge('stopGame');jalan='';H.classList.remove('main','jeda');segar()};
+
+// Pengaturan
+function kirim(i){
+ const k=i.dataset.k, cek=i.type==='checkbox', v=cek?i.checked:i.value;
+ set[k]=v;tulis('k_'+k,v);
+ if(k==='buttonOpacity')H.style.setProperty('--o',v/100);
+ if(k==='buttonScale')H.style.setProperty('--s',v/100);
+ if(k==='hud'&&!v)$('#hud').style.display='none';
+ if(!['getar','ambang','hud'].includes(k))bridge('setConfig',k,String(v));
+}
+$$('[data-k]').forEach(i=>{const v=baca('k_'+i.dataset.k,null);if(v!==null)i[i.type==='checkbox'?'checked':'value']=v;i.oninput=()=>kirim(i);kirim(i)});
+$$('[data-t]').forEach(b=>b.onclick=()=>{$$('.aktif').forEach(x=>x.classList.remove('aktif'));b.classList.add('aktif');$('#'+b.dataset.t).classList.add('aktif')});
+for(const id in D){
+ if(id==='MENU'||id==='AN')continue;
+ const l=document.createElement('label'), s=document.createElement('select');
+ Object.keys(G).filter(n=>n!=='MENU').forEach(n=>s.add(new Option(n,n)));
+ s.value=psp(id);
+ s.onchange=()=>{peta[id]=s.value;tulis('peta',peta);gambar(id)};
+ l.append(D[id][0]||'Tombol '+D[id][5],s);$('#t4').append(l);
+}
+// Editor tata letak
+$('#edit').onclick=()=>{lepasSemua.forEach(f=>f());H.classList.add('edit')};
+$('#besar').oninput=e=>{if(terpilih){tata[terpilih]={...posisi(terpilih),k:e.target.value/100};letak(terpilih)}};
+$('#reset').onclick=()=>{tata={};tulis('tata',tata);for(const id in D)letak(id)};
+$('#simpan').onclick=()=>{tulis('tata',tata);terpilih&&el[terpilih].classList.remove('pilih');terpilih=geser=null;H.classList.remove('edit')};
+
+// Android bisa kirim: onStats({fps:60,cpu:23,gpu:59,ram:'2,1 GB'})
+window.onStats=s=>{if(!set.hud)return;const h=$('#hud');h.style.display='block';h.textContent=`GPU ${s.gpu??'-'}%\nCPU ${s.cpu??'-'}%\nRAM ${s.ram??'-'}\nFPS ${s.fps??'-'}`};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){lepasSemua.forEach(f=>f());lepasAN()}});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+segar();
+</script>
+<script>
+// Efek pengaturan tambahan
+(()=>{
+const q=k=>$(`[data-k="${k}"]`), ya=k=>q(k).checked, n=k=>q(k).value;
+function terap(){
+ ['tanpaNama','tanpaLencana','tanpaTombol','garis','jam'].forEach(k=>H.classList.toggle(k,ya(k)));
+ H.classList.toggle('diam',!ya('animasi'));H.classList.toggle('hudKanan',n('posisiHud')==='kanan');
+ $('#redup').style.opacity=(100-n('kecerahan'))/100;
+ $('#layar').style.filter=`contrast(${n('kontras')}%) saturate(${n('saturasi')}%)`;
+ $('#layar').style.transform=`scale(${n('ukuran')/100})`;
+ $('#latar').style.filter=`hue-rotate(${n('warna')}deg)`;
+ $('.hero svg').style.filter=`hue-rotate(${n('warna')}deg) drop-shadow(0 0 16px #ff7a1a)`;
+}
+const suara=()=>bridge('setConfig','volume',ya('bisu')?'0':n('volume'));
+let kunci,ac,bat='';
+async function jaga(){try{if(!ya('jagaLayar'))await kunci?.release();else if(!kunci||kunci.released)kunci=await navigator.wakeLock?.request('screen')}catch(e){}}
+$$('[data-k]').forEach(i=>i.addEventListener('input',terap));
+q('bisu').addEventListener('input',suara);
+q('volume').addEventListener('input',()=>ya('bisu')&&suara());
+new MutationObserver(()=>{if(H.classList.contains('main')&&!H.classList.contains('jeda')){if(ya('bisu'))suara();jaga()}}).observe(H,{attributeFilter:['class']});
+$('#main').addEventListener('click',()=>{if(ya('layarPenuh'))H.requestFullscreen?.().catch(()=>{})});
+$('#menu').addEventListener('click',e=>{
+ if(!ya('klik')||!e.target.closest('button'))return;
+ try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=520;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(ac.destination);o.start();o.stop(t+.1)}catch(e){}
+});
+navigator.getBattery?.().then(b=>{const f=()=>bat='  🔋'+Math.round(b.level*100)+'%';f();b.onlevelchange=f});
+setInterval(()=>$('#jam').textContent=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+bat,1000);
+function duaKali(s,aksi){const b=$(s),teks=b.textContent;let t;b.onclick=()=>{
+ if(t){clearTimeout(t);t=0;b.textContent=teks;aksi()}else{b.textContent='Tekan sekali lagi';t=setTimeout(()=>{t=0;b.textContent=teks},3000)}}}
+duaKali('#hapus',()=>{riwayat=[];iso='';tulis('riwayat',riwayat);segar();toast('Riwayat dihapus')});
+duaKali('#pabrik',()=>{bridge('stopGame');try{Object.keys(localStorage).filter(k=>k.startsWith('k_')||k==='tata'||k==='peta').forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()});
+terap();
+})();
+</script>
 </body>
 </html>
